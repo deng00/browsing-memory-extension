@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Auto Memory</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      width: 320px; margin: 0; padding: 14px; font-size: 13px;
+    }
+    h1 { font-size: 14px; margin: 0 0 10px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    button {
+      padding: 6px 10px; border-radius: 5px; border: 1px solid #888;
+      background: #f4f4f4; cursor: pointer; font: inherit; font-size: 12px;
+    }
+    button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: #eee; font-size: 11px; margin-right: 4px;
+    }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.err { background: #fee2e2; color: #991b1b; }
+    .pill.info { background: #dbeafe; color: #1e40af; }
+    .muted { color: #888; font-size: 11px; }
+    .summary {
+      margin-top: 8px; padding: 8px; background: #f4f4f4; border-radius: 5px;
+      font-size: 12px; max-height: 100px; overflow-y: auto;
+    }
+    a { color: #2563eb; text-decoration: none; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a1a; color: #e5e5e5; }
+      button { background: #2a2a2a; color: #e5e5e5; border-color: #555; }
+      .summary, .pill { background: #2a2a2a; color: #e5e5e5; }
+      .pill.ok { background: #14532d; color: #bbf7d0; }
+      .pill.warn { background: #78350f; color: #fde68a; }
+      .pill.err { background: #7f1d1d; color: #fecaca; }
+      .pill.info { background: #1e3a8a; color: #bfdbfe; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Auto Memory</h1>
+  <div id="status"></div>
+  <div class="row">
+    <button id="trigger" class="primary">Summarize now</button>
+    <button id="flush">Flush pending</button>
+    <button id="openOptions">Settings</button>
+  </div>
+  <div id="message" class="muted" style="margin-top:8px;"></div>
+
+  <script src="idb.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
