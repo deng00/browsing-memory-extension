@@ -184,8 +184,11 @@ function normalizeUrl(rawUrl) {
   for (const rule of URL_RULES) {
     if (rule.test(u)) return rule.normalize(u);
   }
-  // Default: strip fragment, keep origin+path+query.
-  return `${u.origin}${u.pathname}${u.search}`;
+  // Default for any site without a specific rule: collapse to the site root.
+  // Multiple sub-pages of the same host (incl. i18n prefixes like /zh-CN/) all
+  // dedupe to one entry. Sites that warrant per-page memory should add a rule
+  // to URL_RULES above.
+  return `${u.origin}/`;
 }
 
 function dedupeKey(url) {
@@ -435,8 +438,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({ ok: true, state });
       } else if (msg.type === 'FLUSH_PENDING') {
         await ensureOffscreen();
-        const r = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'FLUSH_PENDING' });
-        sendResponse(r);
+        const { pendingWrites } = await chrome.storage.local.get(['pendingWrites']);
+        const queue = pendingWrites || [];
+        const r = await chrome.runtime.sendMessage({
+          target: 'offscreen', type: 'FLUSH_PENDING', queue
+        });
+        if (r && r.ok) {
+          await chrome.storage.local.set({ pendingWrites: r.failed || [] });
+          sendResponse({ ok: true, written: r.written, remaining: (r.failed || []).length });
+        } else {
+          sendResponse(r);
+        }
       } else if (msg.type === 'GET_PENDING_COUNT') {
         const { pendingWrites } = await chrome.storage.local.get(['pendingWrites']);
         sendResponse({ ok: true, count: (pendingWrites || []).length });

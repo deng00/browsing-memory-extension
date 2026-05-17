@@ -2,14 +2,15 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Auto Memory</title>
+  <title>Browsing Memory</title>
   <style>
     :root { color-scheme: light dark; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
       width: 320px; margin: 0; padding: 14px; font-size: 13px;
     }
-    h1 { font-size: 14px; margin: 0 0 10px; }
+    h1 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+    h1 img { width: 20px; height: 20px; }
     .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     button {
       padding: 6px 10px; border-radius: 5px; border: 1px solid #888;
@@ -43,16 +44,17 @@
   </style>
 </head>
 <body>
-  <h1>Auto Memory</h1>
+  <h1><img src="logo.svg" alt=""><span data-i18n="brand">Browsing Memory</span></h1>
   <div id="status"></div>
   <div class="row">
-    <button id="trigger" class="primary">Summarize now</button>
-    <button id="flush">Flush pending</button>
-    <button id="openOptions">Settings</button>
+    <button id="trigger" class="primary" data-i18n="summarize_btn">Summarize now</button>
+    <button id="flush" data-i18n="flush_btn">Flush pending</button>
+    <button id="openOptions" data-i18n="settings_btn">Settings</button>
   </div>
   <div id="message" class="muted" style="margin-top:8px;"></div>
 
   <script src="idb.js"></script>
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

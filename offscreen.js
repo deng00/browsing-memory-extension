@@ -1,7 +1,6 @@
 // Offscreen document: holds FileSystemDirectoryHandle and appends to memory.jsonl.
 // Cannot request permission here (no user activation). Reads existing grants only.
 
-const { idbGet } = window.AMIDB;
 const MEMORY_FILE = 'memory.jsonl';
 
 function buildLine(entry) {
@@ -51,14 +50,15 @@ async function handleSave(entry) {
   return { ok: true, file: MEMORY_FILE };
 }
 
-async function handleFlush() {
+// Background passes the queue in the message — offscreen doesn't touch
+// chrome.storage because that API isn't reliably exposed to offscreen documents.
+async function handleFlush(queue) {
   const handle = await idbGet('dirHandle');
   if (!handle) return { ok: false, error: 'No directory selected' };
   const perm = await readPermission(handle);
   if (perm !== 'granted') return { ok: false, error: `Permission ${perm}` };
-  const { pendingWrites } = await chrome.storage.local.get(['pendingWrites']);
-  const queue = pendingWrites || [];
-  if (queue.length === 0) return { ok: true, written: 0, remaining: 0 };
+  queue = queue || [];
+  if (queue.length === 0) return { ok: true, written: 0, failed: [] };
 
   // Batch all queued entries into a single open/seek/write to avoid N file ops.
   const fileHandle = await handle.getFileHandle(MEMORY_FILE, { create: true });
@@ -79,8 +79,7 @@ async function handleFlush() {
   } finally {
     await writable.close();
   }
-  await chrome.storage.local.set({ pendingWrites: failed });
-  return { ok: true, written, remaining: failed.length };
+  return { ok: true, written, failed };
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -90,7 +89,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (msg.type === 'SAVE_MEMORY') {
         sendResponse(await handleSave(msg.entry));
       } else if (msg.type === 'FLUSH_PENDING') {
-        sendResponse(await handleFlush());
+        sendResponse(await handleFlush(msg.queue));
       } else if (msg.type === 'CHECK_PERMISSION') {
         const handle = await idbGet('dirHandle');
         sendResponse({ ok: true, status: await readPermission(handle), hasHandle: !!handle });

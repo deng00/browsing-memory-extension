@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Auto Memory",
+  "name": "Browsing Memory",
   "version": "0.1.0",
   "description": "Auto-summarize browsed pages into AI-Agent readable memory files.",
   "permissions": [
@@ -31,6 +31,6 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Auto Memory"
+    "default_title": "Browsing Memory"
   }
 }

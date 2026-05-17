@@ -1,89 +1,193 @@
 <!doctype html>
-<html>
+<html data-i18n-title="brand">
 <head>
   <meta charset="utf-8">
-  <title>Auto Memory · Options</title>
+  <title>Browsing Memory · Options</title>
   <style>
-    :root { color-scheme: light dark; }
+    :root { color-scheme: light dark; --border: #e5e7eb; --muted: #888; --accent: #2563eb; }
+    @media (prefers-color-scheme: dark) {
+      :root { --border: #333; --muted: #888; }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      max-width: 640px; margin: 32px auto; padding: 0 16px; line-height: 1.5;
+      margin: 0; padding: 0; line-height: 1.5;
+      display: flex; min-height: 100vh;
     }
-    h1 { font-size: 20px; margin-bottom: 4px; }
-    h2 { font-size: 14px; margin-top: 24px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+    aside {
+      width: 220px; flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      padding: 24px 12px; background: rgba(0,0,0,0.02);
+    }
+    aside h1 {
+      font-size: 16px; margin: 0 0 16px; padding: 0 8px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    aside h1 img { width: 24px; height: 24px; }
+    nav { display: flex; flex-direction: column; gap: 2px; }
+    nav a {
+      display: block; padding: 8px 12px; border-radius: 6px;
+      color: inherit; text-decoration: none; font-size: 13px; cursor: pointer;
+    }
+    nav a:hover { background: rgba(0,0,0,0.05); }
+    nav a.active { background: var(--accent); color: white; }
+    main {
+      flex: 1; padding: 32px 40px; max-width: 720px;
+      overflow-y: auto;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .panel-header { margin-bottom: 16px; }
+    .panel-header h2 { font-size: 20px; margin: 0 0 4px; }
+    .panel-header .hint { margin-top: 0; }
     label { display: block; margin: 12px 0 4px; font-weight: 500; font-size: 13px; }
-    input[type=text], input[type=password], input[type=number], textarea {
+    input[type=text], input[type=password], input[type=number], textarea, select {
       width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px;
       font: inherit; box-sizing: border-box;
     }
-    textarea { min-height: 70px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .row { display: flex; gap: 8px; align-items: center; }
+    textarea { min-height: 80px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     button {
       padding: 8px 14px; border-radius: 6px; border: 1px solid #888;
       background: #f4f4f4; cursor: pointer; font: inherit;
     }
-    button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    button.primary { background: var(--accent); color: white; border-color: var(--accent); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .hint { font-size: 12px; color: #888; margin-top: 2px; }
-    .status { padding: 8px 12px; border-radius: 6px; margin-top: 8px; font-size: 13px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .status { font-size: 13px; padding: 4px 10px; border-radius: 5px; }
     .status.ok { background: #dcfce7; color: #166534; }
     .status.warn { background: #fef3c7; color: #92400e; }
     .status.err { background: #fee2e2; color: #991b1b; }
     @media (prefers-color-scheme: dark) {
-      body { background: #1a1a1a; color: #e5e5e5; }
-      input, textarea { background: #2a2a2a; color: #e5e5e5; border-color: #444; }
-      button { background: #2a2a2a; color: #e5e5e5; border-color: #555; }
       .status.ok { background: #14532d; color: #bbf7d0; }
       .status.warn { background: #78350f; color: #fde68a; }
       .status.err { background: #7f1d1d; color: #fecaca; }
     }
+    .dir-state {
+      padding: 12px 14px; border-radius: 8px; margin: 8px 0 12px;
+      background: rgba(0,0,0,0.04); font-size: 13px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .dir-state .folder-name { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .dir-state .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: #dbeafe; color: #1e40af; font-size: 11px;
+    }
+    .dir-state .pill.ok { background: #dcfce7; color: #166534; }
+    .dir-state .pill.warn { background: #fef3c7; color: #92400e; }
+    .dir-state .pill.err { background: #fee2e2; color: #991b1b; }
+    .save-bar {
+      position: sticky; bottom: 0; background: var(--bg, white);
+      padding: 16px 0; margin-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a1a; color: #e5e5e5; }
+      aside { background: rgba(255,255,255,0.03); }
+      nav a:hover { background: rgba(255,255,255,0.06); }
+      input, textarea, select { background: #2a2a2a; color: #e5e5e5; border-color: #444; }
+      button { background: #2a2a2a; color: #e5e5e5; border-color: #555; }
+      .save-bar { background: #1a1a1a; }
+      .dir-state { background: rgba(255,255,255,0.05); }
+      .dir-state .pill.ok { background: #14532d; color: #bbf7d0; }
+      .dir-state .pill.warn { background: #78350f; color: #fde68a; }
+      .dir-state .pill.err { background: #7f1d1d; color: #fecaca; }
+    }
   </style>
 </head>
 <body>
-  <h1>Auto Memory</h1>
-  <p class="hint">Auto-summarize browsed pages into markdown memory files an AI agent can read.</p>
+  <aside>
+    <h1><img src="logo.svg" alt=""><span data-i18n="brand">Browsing Memory</span></h1>
+    <nav>
+      <a data-panel="general" class="active" data-i18n="nav_general">General</a>
+      <a data-panel="llm" data-i18n="nav_llm">LLM</a>
+      <a data-panel="storage" data-i18n="nav_storage">Storage</a>
+      <a data-panel="behavior" data-i18n="nav_behavior">Behavior</a>
+      <a data-panel="blocklist" data-i18n="nav_blocklist">Blocklist</a>
+    </nav>
+  </aside>
 
-  <h2>LLM (OpenAI-compatible)</h2>
-  <label>API URL</label>
-  <input type="text" id="apiUrl" placeholder="https://api.openai.com/v1/chat/completions">
-  <label>API Key</label>
-  <input type="password" id="apiKey" placeholder="sk-...">
-  <label>Model</label>
-  <input type="text" id="model" placeholder="gpt-4o-mini">
-  <div class="row" style="margin-top: 8px;">
-    <button id="test">Test API</button>
-    <span id="testResult" class="hint"></span>
-  </div>
+  <main>
+    <section class="panel active" data-panel="general">
+      <div class="panel-header">
+        <h2 data-i18n="general_h">General</h2>
+        <p class="hint" data-i18n="general_hint">Interface preferences.</p>
+      </div>
+      <label data-i18n="lang_label">Language</label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+      </select>
+    </section>
 
-  <h2>Storage</h2>
-  <p class="hint" id="dirState">Loading directory status...</p>
-  <div class="row">
-    <button id="pickDir" class="primary">Pick memory folder</button>
-    <button id="clearDir">Clear</button>
-  </div>
-  <p class="hint">Tip: pick a folder inside your Obsidian vault so memos show up in Obsidian automatically.</p>
+    <section class="panel" data-panel="llm">
+      <div class="panel-header">
+        <h2 data-i18n="llm_h">LLM</h2>
+        <p class="hint" data-i18n="llm_hint">OpenAI-compatible chat completions endpoint used to summarize pages.</p>
+      </div>
+      <label data-i18n="api_url">API URL</label>
+      <input type="text" id="apiUrl" placeholder="https://api.openai.com/v1/chat/completions">
+      <label data-i18n="api_key">API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-...">
+      <label data-i18n="model_label">Model</label>
+      <input type="text" id="model" placeholder="gpt-4o-mini">
+      <div class="row" style="margin-top: 12px;">
+        <button id="test" data-i18n="test_btn">Test API</button>
+        <span id="testResult" class="hint"></span>
+      </div>
+    </section>
 
-  <h2>Behavior</h2>
-  <label>Dwell seconds before summarizing</label>
-  <input type="number" id="dwellSeconds" min="3" max="600">
-  <label>Max summary length (characters)</label>
-  <input type="number" id="maxSummaryChars" min="20" max="500">
-  <label>Dedupe window (days)</label>
-  <input type="number" id="dedupeDays" min="0" max="365">
-  <label>Domain blocklist (one host per line)</label>
-  <textarea id="domainBlocklist" placeholder="e.g. taobao.com&#10;jd.com&#10;mail.google.com"></textarea>
-  <p class="hint">Any page on these hosts is ignored — no summary, no record. Subdomain match: <code>example.com</code> also covers <code>foo.example.com</code>.</p>
+    <section class="panel" data-panel="storage">
+      <div class="panel-header">
+        <h2 data-i18n="storage_h">Storage</h2>
+        <p class="hint" data-i18n="storage_hint">Where memory files get written. Pick a folder inside your Obsidian vault so memos show up automatically.</p>
+      </div>
+      <div id="dirState" class="dir-state"></div>
+      <div class="row">
+        <button id="pickDir" class="primary" data-i18n="pick_btn">Pick memory folder</button>
+        <button id="clearDir" data-i18n="clear_btn">Clear</button>
+      </div>
+      <p class="hint" data-i18n="path_note">Browsers only expose the folder's name, not its full filesystem path — Chromium security restriction.</p>
+    </section>
 
-  <label>URL substring blocklist (one per line)</label>
-  <textarea id="blocklist"></textarea>
-  <p class="hint">For scheme/path-level filters like <code>chrome://</code>, <code>localhost</code>, <code>?utm_</code>. Substring match — use the Domain blocklist above for site-level blocking.</p>
+    <section class="panel" data-panel="behavior">
+      <div class="panel-header">
+        <h2 data-i18n="behavior_h">Behavior</h2>
+        <p class="hint" data-i18n="behavior_hint">Tune how aggressively pages get summarized.</p>
+      </div>
+      <label data-i18n="dwell_label">Dwell seconds before summarizing</label>
+      <input type="number" id="dwellSeconds" min="3" max="600">
+      <label data-i18n="max_chars_label">Max summary length (characters)</label>
+      <input type="number" id="maxSummaryChars" min="20" max="500">
+      <label data-i18n="dedupe_label">Dedupe window (days)</label>
+      <input type="number" id="dedupeDays" min="0" max="365">
+      <p class="hint" data-i18n="dedupe_hint">A URL summarized within this window won't be re-summarized.</p>
+    </section>
 
-  <div class="row" style="margin-top: 24px;">
-    <button id="save" class="primary">Save settings</button>
-    <span id="saveResult" class="hint"></span>
-  </div>
+    <section class="panel" data-panel="blocklist">
+      <div class="panel-header">
+        <h2 data-i18n="blocklist_h">Blocklist</h2>
+        <p class="hint" data-i18n="blocklist_hint">Pages matching these rules are skipped — no summary, no record.</p>
+      </div>
+      <label data-i18n="domain_block_label">Domain blocklist (one host per line)</label>
+      <textarea id="domainBlocklist" placeholder="e.g. taobao.com&#10;jd.com&#10;mail.google.com"></textarea>
+      <p class="hint" data-i18n="domain_block_hint">Subdomain match: example.com also covers foo.example.com.</p>
+
+      <label data-i18n="url_block_label">URL substring blocklist (one per line)</label>
+      <textarea id="blocklist"></textarea>
+      <p class="hint" data-i18n="url_block_hint">For scheme/path-level filters like chrome://, localhost, ?utm_. Substring match.</p>
+    </section>
+
+    <div class="save-bar">
+      <button id="save" class="primary" data-i18n="save_btn">Save settings</button>
+      <span id="saveResult" class="hint"></span>
+    </div>
+  </main>
 
   <script src="idb.js"></script>
+  <script src="i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
